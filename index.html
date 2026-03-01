@@ -1,0 +1,1459 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Daftar Belanja</title>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Outfit:wght@400;600;700;800&display=swap" rel="stylesheet" />
+    <style>
+      :root {
+        --bg: #0a0a0f;
+        --surface: #12121a;
+        --card: #1a1a26;
+        --border: #2a2a3e;
+        --accent: #ff4d8d;
+        --accent2: #ff8c42;
+        --text: #f0eeff;
+        --muted: #7070a0;
+        --got: #2a2a2a;
+        --got-text: #555;
+      }
+
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        background: var(--bg);
+        color: var(--text);
+        font-family: "Outfit", sans-serif;
+        min-height: 100vh;
+        background-image: radial-gradient(ellipse at 20% 0%, #1a0030 0%, transparent 60%), radial-gradient(ellipse at 80% 100%, #0d1a30 0%, transparent 60%);
+      }
+
+      header {
+        padding: 28px 32px 20px;
+        border-bottom: 1px solid var(--border);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        position: sticky;
+        top: 0;
+        background: rgba(10, 10, 15, 0.92);
+        backdrop-filter: blur(16px);
+        z-index: 100;
+      }
+
+      .logo {
+        font-size: 1.4rem;
+        font-weight: 800;
+        letter-spacing: -0.5px;
+      }
+      .logo span {
+        color: var(--accent);
+      }
+
+      .stats {
+        font-family: "Space Mono", monospace;
+        font-size: 0.75rem;
+        color: var(--muted);
+        display: flex;
+        gap: 16px;
+      }
+      .stats b {
+        color: var(--accent);
+      }
+
+      .sort-bar {
+        padding: 16px 32px;
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        flex-wrap: wrap;
+      }
+
+      .sort-label {
+        font-size: 0.7rem;
+        color: var(--muted);
+        font-family: "Space Mono", monospace;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        margin-right: 4px;
+      }
+
+      .pill {
+        padding: 6px 14px;
+        border-radius: 20px;
+        border: 1px solid var(--border);
+        background: transparent;
+        color: var(--muted);
+        font-size: 0.78rem;
+        font-family: "Outfit", sans-serif;
+        cursor: pointer;
+        transition: all 0.2s;
+      }
+      .pill:hover,
+      .pill.active {
+        border-color: var(--accent);
+        color: var(--accent);
+        background: rgba(255, 77, 141, 0.08);
+      }
+
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+        gap: 16px;
+        padding: 16px 32px 120px;
+      }
+
+      .card {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        overflow: hidden;
+        display: flex;
+        gap: 0;
+        transition:
+          transform 0.2s,
+          box-shadow 0.2s,
+          opacity 0.4s;
+        position: relative;
+        animation: fadeIn 0.35s ease;
+      }
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+          transform: translateY(12px);
+        }
+        to {
+          opacity: 1;
+          transform: none;
+        }
+      }
+
+      .card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+      }
+
+      .card.got {
+        opacity: 0.7;
+      }
+      .card.got .card-img {
+        filter: grayscale(1);
+        opacity: 0.75;
+      }
+      .card.got::after {
+        content: "✓ TERBELI";
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        background: rgba(255, 77, 141, 0.15);
+        color: #ff4d8d;
+        border: 1px solid rgba(255, 77, 141, 0.4);
+        font-size: 0.6rem;
+        font-family: "Space Mono", monospace;
+        letter-spacing: 1px;
+        padding: 3px 8px;
+        border-radius: 4px;
+      }
+
+      .card-img {
+        width: 100px;
+        min-height: 100px;
+        flex-shrink: 0;
+        object-fit: cover;
+        background: var(--surface);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--muted);
+        font-size: 2rem;
+      }
+      .card-img img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+
+      .card-body {
+        flex: 1;
+        padding: 14px 14px 12px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        min-width: 0;
+      }
+
+      .card-name {
+        font-size: 0.95rem;
+        font-weight: 600;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .card-price {
+        font-family: "Space Mono", monospace;
+        font-size: 0.8rem;
+        color: var(--accent);
+        margin-top: 4px;
+      }
+
+      .priority-badge {
+        display: inline-block;
+        font-size: 0.6rem;
+        font-family: "Space Mono", monospace;
+        letter-spacing: 1px;
+        padding: 2px 7px;
+        border-radius: 4px;
+        margin-top: 6px;
+        width: fit-content;
+      }
+      .p-tinggi {
+        background: rgba(255, 77, 141, 0.15);
+        color: var(--accent);
+        border: 1px solid rgba(255, 77, 141, 0.3);
+      }
+      .p-sedang {
+        background: rgba(255, 140, 66, 0.15);
+        color: var(--accent2);
+        border: 1px solid rgba(255, 140, 66, 0.3);
+      }
+      .p-rendah {
+        background: rgba(112, 112, 160, 0.15);
+        color: var(--muted);
+        border: 1px solid rgba(112, 112, 160, 0.3);
+      }
+
+      .card-actions {
+        display: flex;
+        gap: 6px;
+        margin-top: 10px;
+      }
+
+      .btn-sm {
+        flex: 1;
+        padding: 6px 0;
+        border: none;
+        border-radius: 8px;
+        font-size: 0.7rem;
+        font-family: "Space Mono", monospace;
+        cursor: pointer;
+        transition: opacity 0.2s;
+      }
+      .btn-sm:hover {
+        opacity: 0.8;
+      }
+
+      .btn-got {
+        background: #2a3a2a;
+        color: #6a9;
+      }
+      .btn-ungot {
+        background: #3a2a2a;
+        color: #a96;
+      }
+      .btn-edit {
+        background: var(--surface);
+        color: var(--muted);
+        border: 1px solid var(--border);
+      }
+      .btn-edit-locked {
+        opacity: 0.25 !important;
+        cursor: not-allowed !important;
+      }
+      .btn-del {
+        background: rgba(255, 77, 77, 0.12);
+        color: #f66;
+        border: 1px solid rgba(255, 77, 77, 0.2);
+      }
+
+      /* FAB */
+      .fab {
+        position: fixed;
+        bottom: 32px;
+        right: 32px;
+        width: 60px;
+        height: 60px;
+        border-radius: 50%;
+        background: var(--accent);
+        color: white;
+        font-size: 1.8rem;
+        border: none;
+        cursor: pointer;
+        box-shadow: 0 4px 24px rgba(255, 77, 141, 0.4);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition:
+          transform 0.2s,
+          box-shadow 0.2s;
+        z-index: 200;
+      }
+      .fab:hover {
+        transform: scale(1.1);
+        box-shadow: 0 6px 32px rgba(255, 77, 141, 0.6);
+      }
+
+      /* Modal */
+      .overlay {
+        display: none;
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.7);
+        backdrop-filter: blur(8px);
+        z-index: 300;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+      }
+      .overlay.open {
+        display: flex;
+      }
+
+      .modal {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 20px;
+        width: 100%;
+        max-width: 420px;
+        padding: 28px;
+        animation: slideUp 0.3s ease;
+      }
+      @keyframes slideUp {
+        from {
+          transform: translateY(40px);
+          opacity: 0;
+        }
+        to {
+          transform: none;
+          opacity: 1;
+        }
+      }
+
+      .modal h2 {
+        font-size: 1.2rem;
+        font-weight: 800;
+        margin-bottom: 20px;
+      }
+      .modal h2 span {
+        color: var(--accent);
+      }
+
+      .field {
+        margin-bottom: 14px;
+      }
+      .field label {
+        display: block;
+        font-size: 0.72rem;
+        color: var(--muted);
+        font-family: "Space Mono", monospace;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        margin-bottom: 6px;
+      }
+      .field input,
+      .field select,
+      .field textarea {
+        width: 100%;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 10px 14px;
+        color: var(--text);
+        font-family: "Outfit", sans-serif;
+        font-size: 0.9rem;
+        outline: none;
+        transition: border-color 0.2s;
+      }
+      .field input:focus,
+      .field select:focus,
+      .field textarea:focus {
+        border-color: var(--accent);
+      }
+      .field textarea {
+        resize: vertical;
+        min-height: 60px;
+      }
+      .field select option {
+        background: var(--card);
+      }
+
+      .img-preview {
+        width: 100%;
+        height: 120px;
+        background: var(--surface);
+        border: 2px dashed var(--border);
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        overflow: hidden;
+        position: relative;
+        transition: border-color 0.2s;
+      }
+      .img-preview:hover {
+        border-color: var(--accent);
+      }
+      .img-preview img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+      .img-preview .placeholder {
+        color: var(--muted);
+        font-size: 0.8rem;
+        text-align: center;
+      }
+      #fileInput {
+        display: none;
+      }
+
+      .modal-actions {
+        display: flex;
+        gap: 10px;
+        margin-top: 20px;
+      }
+
+      .btn-primary {
+        flex: 1;
+        padding: 12px;
+        background: var(--accent);
+        color: white;
+        border: none;
+        border-radius: 10px;
+        font-family: "Outfit", sans-serif;
+        font-weight: 700;
+        font-size: 0.9rem;
+        cursor: pointer;
+        transition: opacity 0.2s;
+      }
+      .btn-primary:hover {
+        opacity: 0.85;
+      }
+
+      .btn-cancel {
+        padding: 12px 20px;
+        background: var(--surface);
+        color: var(--muted);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        font-family: "Outfit", sans-serif;
+        font-size: 0.9rem;
+        cursor: pointer;
+        transition: opacity 0.2s;
+      }
+      .btn-cancel:hover {
+        opacity: 0.7;
+      }
+
+      .empty {
+        grid-column: 1/-1;
+        text-align: center;
+        padding: 80px 20px;
+        color: var(--muted);
+      }
+      .empty .icon {
+        font-size: 3rem;
+        margin-bottom: 12px;
+      }
+      .empty p {
+        font-size: 0.9rem;
+      }
+
+      .card-date-top {
+        font-family: "Space Mono", monospace;
+        font-size: 0.58rem;
+        color: var(--muted);
+        letter-spacing: 0.5px;
+        margin-bottom: 4px;
+      }
+
+      .card-date-bot {
+        font-family: "Space Mono", monospace;
+        font-size: 0.58rem;
+        color: #ff4d8d;
+        letter-spacing: 0.5px;
+        margin-top: 6px;
+      }
+
+      /* bypass grayscale filter pada card-body untuk elemen tanggal */
+      .card.got .card-body {
+        filter: none;
+      }
+      .card.got .card-body .card-name,
+      .card.got .card-body .card-price,
+      .card.got .card-body .priority-badge,
+      .card.got .card-body .card-actions,
+      .card.got .card-body > div > div[style] {
+        filter: grayscale(1);
+      }
+
+      /* ── Detail Modal ─────────────────────────────── */
+      .detail-overlay {
+        display: none;
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.75);
+        backdrop-filter: blur(12px);
+        z-index: 400;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+      }
+      .detail-overlay.open {
+        display: flex;
+      }
+
+      .detail-modal {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 24px;
+        width: 100%;
+        max-width: 400px;
+        overflow: hidden;
+        animation: slideUp 0.3s ease;
+        position: relative;
+      }
+
+      .detail-img {
+        width: 100%;
+        height: 200px;
+        object-fit: cover;
+        background: var(--surface);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 4rem;
+      }
+      .detail-img img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+
+      .detail-body {
+        padding: 20px;
+      }
+
+      .detail-header {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 10px;
+        margin-bottom: 12px;
+      }
+
+      .detail-name {
+        font-size: 1.2rem;
+        font-weight: 800;
+        line-height: 1.3;
+        flex: 1;
+      }
+
+      .detail-close {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        color: var(--muted);
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        font-size: 1rem;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        transition: opacity 0.2s;
+      }
+      .detail-close:hover {
+        opacity: 0.7;
+      }
+
+      .detail-price {
+        font-family: "Space Mono", monospace;
+        font-size: 1.1rem;
+        color: var(--accent);
+        font-weight: 700;
+        margin-bottom: 12px;
+      }
+
+      .detail-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 8px 0;
+        border-bottom: 1px solid var(--border);
+        font-size: 0.83rem;
+      }
+      .detail-row:last-of-type {
+        border-bottom: none;
+      }
+
+      .detail-label {
+        font-family: "Space Mono", monospace;
+        font-size: 0.65rem;
+        color: var(--muted);
+        text-transform: uppercase;
+        letter-spacing: 1px;
+      }
+
+      .detail-val {
+        font-weight: 600;
+        text-align: right;
+      }
+
+      .detail-note {
+        margin-top: 12px;
+        padding: 10px 12px;
+        background: var(--surface);
+        border-radius: 10px;
+        font-size: 0.82rem;
+        color: var(--muted);
+        line-height: 1.5;
+        border-left: 3px solid var(--accent);
+      }
+
+      .detail-dates {
+        display: flex;
+        justify-content: space-between;
+        margin-top: 14px;
+        font-family: "Space Mono", monospace;
+        font-size: 0.62rem;
+        color: var(--muted);
+      }
+
+      .detail-dates .got-date {
+        color: #ff4d8d;
+      }
+
+      @media (max-width: 480px) {
+        .detail-img {
+          height: 160px;
+        }
+        .detail-name {
+          font-size: 1rem;
+        }
+      }
+      /* ── Responsive: tablet ── */
+      @media (max-width: 768px) {
+        .grid {
+          grid-template-columns: repeat(2, 1fr);
+          padding: 12px 16px 110px;
+          gap: 12px;
+        }
+        header {
+          padding: 18px 20px 14px;
+        }
+        .sort-bar {
+          padding: 10px 16px;
+          gap: 6px;
+        }
+      }
+
+      /* ── Responsive: mobile (layar 6.6" ~412px ke bawah) ── */
+      @media (max-width: 480px) {
+        header {
+          padding: 14px 14px 12px;
+          flex-direction: column;
+          align-items: flex-start;
+          gap: 6px;
+        }
+        .logo {
+          font-size: 1.2rem;
+        }
+        .stats {
+          font-size: 0.68rem;
+          gap: 10px;
+          flex-wrap: wrap;
+        }
+
+        .sort-bar {
+          padding: 8px 12px;
+          gap: 5px;
+          overflow-x: auto;
+          flex-wrap: nowrap;
+          -webkit-overflow-scrolling: touch;
+          scrollbar-width: none;
+        }
+        .sort-bar::-webkit-scrollbar {
+          display: none;
+        }
+        .sort-label {
+          display: none;
+        }
+        .pill {
+          font-size: 0.72rem;
+          padding: 5px 12px;
+          white-space: nowrap;
+          flex-shrink: 0;
+        }
+
+        .grid {
+          grid-template-columns: 1fr;
+          padding: 10px 12px 100px;
+          gap: 10px;
+        }
+
+        .card {
+          border-radius: 14px;
+        }
+        .card-img {
+          width: 88px;
+          min-height: 88px;
+        }
+        .card-body {
+          padding: 10px 10px 10px;
+        }
+        .card-name {
+          font-size: 0.88rem;
+        }
+        .card-price {
+          font-size: 0.75rem;
+        }
+        .card-date-top {
+          font-size: 0.54rem;
+        }
+        .card-date-bot {
+          font-size: 0.54rem;
+        }
+        .priority-badge {
+          font-size: 0.56rem;
+          padding: 2px 6px;
+        }
+
+        .btn-sm {
+          font-size: 0.65rem;
+          padding: 7px 0;
+          border-radius: 7px;
+        }
+
+        .fab {
+          width: 52px;
+          height: 52px;
+          font-size: 1.6rem;
+          bottom: 24px;
+          right: 16px;
+        }
+
+        .overlay {
+          padding: 12px;
+          align-items: flex-end;
+        }
+        .modal {
+          padding: 20px 16px 24px;
+          border-radius: 20px 20px 14px 14px;
+          max-height: 92vh;
+          overflow-y: auto;
+        }
+        .modal h2 {
+          font-size: 1.05rem;
+          margin-bottom: 16px;
+        }
+        .field {
+          margin-bottom: 11px;
+        }
+        .field label {
+          font-size: 0.66rem;
+          margin-bottom: 4px;
+        }
+        .field input,
+        .field select,
+        .field textarea {
+          padding: 9px 12px;
+          font-size: 0.85rem;
+        }
+        .img-preview {
+          height: 100px;
+        }
+        .btn-primary,
+        .btn-cancel {
+          padding: 10px;
+          font-size: 0.85rem;
+        }
+
+        .confirm-box {
+          padding: 22px 18px 18px;
+        }
+        .confirm-icon {
+          font-size: 2rem;
+        }
+        .confirm-title {
+          font-size: 0.95rem;
+        }
+        .confirm-msg {
+          font-size: 0.78rem;
+        }
+        .confirm-yes,
+        .confirm-no {
+          padding: 10px;
+          font-size: 0.82rem;
+        }
+
+        .toast {
+          font-size: 0.75rem;
+          padding: 8px 16px;
+          bottom: 90px;
+        }
+      }
+
+      /* ── Responsive: small phone (<=360px) ── */
+      @media (max-width: 360px) {
+        .card-img {
+          width: 76px;
+          min-height: 80px;
+        }
+        .card-name {
+          font-size: 0.82rem;
+        }
+        .btn-sm {
+          font-size: 0.6rem;
+        }
+        .grid {
+          padding: 8px 10px 95px;
+          gap: 8px;
+        }
+      }
+
+      /* Custom Confirm/Alert Modal */
+      .confirm-overlay {
+        display: none;
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.75);
+        backdrop-filter: blur(12px);
+        z-index: 500;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+      }
+      .confirm-overlay.open {
+        display: flex;
+      }
+
+      .confirm-box {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 20px;
+        width: 100%;
+        max-width: 360px;
+        padding: 28px 24px 20px;
+        animation: slideUp 0.25s ease;
+        text-align: center;
+      }
+
+      .confirm-icon {
+        font-size: 2.4rem;
+        margin-bottom: 12px;
+        display: block;
+      }
+
+      .confirm-title {
+        font-size: 1.05rem;
+        font-weight: 800;
+        margin-bottom: 6px;
+      }
+
+      .confirm-msg {
+        font-size: 0.83rem;
+        color: var(--muted);
+        line-height: 1.5;
+        margin-bottom: 22px;
+      }
+
+      .confirm-actions {
+        display: flex;
+        gap: 10px;
+      }
+
+      .confirm-no {
+        flex: 1;
+        padding: 11px;
+        background: var(--surface);
+        color: var(--muted);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        font-family: "Outfit", sans-serif;
+        font-size: 0.88rem;
+        cursor: pointer;
+        transition: opacity 0.2s;
+      }
+      .confirm-no:hover {
+        opacity: 0.75;
+      }
+
+      .confirm-yes {
+        flex: 1;
+        padding: 11px;
+        background: var(--accent);
+        color: white;
+        border: none;
+        border-radius: 10px;
+        font-family: "Outfit", sans-serif;
+        font-weight: 700;
+        font-size: 0.88rem;
+        cursor: pointer;
+        transition: opacity 0.2s;
+      }
+      .confirm-yes:hover {
+        opacity: 0.85;
+      }
+      .confirm-yes.danger {
+        background: #e03030;
+      }
+      .confirm-yes.success {
+        background: #2a8a4a;
+      }
+
+      /* Toast */
+      .toast {
+        position: fixed;
+        bottom: 110px;
+        left: 50%;
+        transform: translateX(-50%) translateY(20px);
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 30px;
+        padding: 10px 20px;
+        font-size: 0.82rem;
+        color: var(--text);
+        font-family: "Space Mono", monospace;
+        opacity: 0;
+        transition: all 0.3s;
+        z-index: 999;
+        white-space: nowrap;
+        pointer-events: none;
+      }
+      .toast.show {
+        opacity: 1;
+        transform: translateX(-50%) translateY(0);
+      }
+    </style>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  </head>
+  <body>
+    <header>
+      <div class="logo">wish<span>list</span></div>
+      <div class="stats">
+        <span>Total: <b id="statTotal">0</b></span>
+        <span>Terbeli: <b id="statGot">0</b></span>
+        <span>Est: <b id="statPrice">Rp0</b></span>
+      </div>
+    </header>
+
+    <div class="sort-bar">
+      <span class="sort-label">Urutkan:</span>
+      <button class="pill active" onclick="setSort('priority')">Prioritas</button>
+      <button class="pill" onclick="setSort('name')">Nama</button>
+      <button class="pill" onclick="setSort('price')">Harga</button>
+      <button class="pill" onclick="setSort('date')">Terbaru</button>
+      <button class="pill" onclick="setSort('status')">Status</button>
+    </div>
+
+    <div class="grid" id="grid"></div>
+
+    <button class="fab" onclick="openModal()">+</button>
+
+    <div class="overlay" id="overlay">
+      <div class="modal">
+        <h2>Tambah <span>Barang</span></h2>
+        <div class="field">
+          <label>Foto Barang</label>
+          <div class="img-preview" id="imgPreview" onclick="document.getElementById('fileInput').click()">
+            <div class="placeholder">📷<br />Klik untuk pilih foto</div>
+          </div>
+          <input type="file" id="fileInput" accept="image/*" onchange="handleImg(event)" />
+        </div>
+        <div class="field">
+          <label>Nama Barang</label>
+          <input type="text" id="fName" placeholder="contoh: Sepatu Lari Nike" />
+        </div>
+        <div class="field">
+          <label>Estimasi Harga</label>
+          <input type="text" id="fPrice" placeholder="contoh: 350.000" oninput="formatHarga(this)" />
+        </div>
+        <div class="field">
+          <label>Prioritas</label>
+          <select id="fPriority">
+            <option value="tinggi">🔴 Tinggi</option>
+            <option value="sedang" selected>🟡 Sedang</option>
+            <option value="rendah">⚪ Rendah</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Catatan</label>
+          <textarea id="fNote" placeholder="Link, ukuran, warna, dll..."></textarea>
+        </div>
+        <div class="modal-actions">
+          <button class="btn-cancel" onclick="closeModal()">Batal</button>
+          <button class="btn-primary" onclick="saveItem()">Simpan</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Detail Modal -->
+    <div class="detail-overlay" id="detailOverlay">
+      <div class="detail-modal">
+        <div class="detail-img" id="detailImg"></div>
+        <div class="detail-body">
+          <div class="detail-header">
+            <div class="detail-name" id="detailName"></div>
+            <button class="detail-close" onclick="closeDetail()">✕</button>
+          </div>
+          <div class="detail-price" id="detailPrice"></div>
+          <div class="detail-row">
+            <span class="detail-label">Prioritas</span>
+            <span class="detail-val" id="detailPriority"></span>
+          </div>
+          <div class="detail-row">
+            <span class="detail-label">Status</span>
+            <span class="detail-val" id="detailStatus"></span>
+          </div>
+          <div id="detailNoteWrap"></div>
+          <div class="detail-dates">
+            <span id="detailCreated"></span>
+            <span class="got-date" id="detailGotAt"></span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Custom Confirm Modal -->
+    <div class="confirm-overlay" id="confirmOverlay">
+      <div class="confirm-box">
+        <span class="confirm-icon" id="confirmIcon">⚠️</span>
+        <div class="confirm-title" id="confirmTitle">Konfirmasi</div>
+        <div class="confirm-msg" id="confirmMsg">Apakah kamu yakin?</div>
+        <div class="confirm-actions">
+          <button class="confirm-no" id="confirmNo">Batal</button>
+          <button class="confirm-yes" id="confirmYes">Ya</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Toast -->
+    <div class="toast" id="toast"></div>
+
+    <script>
+      let items = [];
+      let currentSort = "priority";
+      let editId = null;
+      let currentImg = null;
+
+      const priorityOrder = { tinggi: 0, sedang: 1, rendah: 2 };
+
+      // ── Supabase ───────────────────────────────────────
+      const SUPA_URL = "https://syfjivdapmwbasoorufu.supabase.co";
+      const SUPA_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InN5ZmppdmRhcG13YmFzb29ydWZ1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzIzMjgyMzAsImV4cCI6MjA4NzkwNDIzMH0._Yn74fAZcL1LqDCYEyV4Q_AgHuDet2AnZaj4bJVVTpQ";
+      const db = supabase.createClient(SUPA_URL, SUPA_KEY);
+
+      async function loadFromServer() {
+        try {
+          const { data, error } = await db.from("items").select("*").order("createdAt", { ascending: true });
+          if (error) throw error;
+          items = data || [];
+        } catch (e) {
+          console.error("Load error:", e);
+          items = JSON.parse(localStorage.getItem("wishlist") || "[]");
+          showToast("⚠️ Mode offline - data lokal");
+        }
+        render();
+      }
+
+      async function save() {
+        // tidak dipakai langsung, tiap aksi punya fungsi sendiri
+      }
+
+      async function saveNew(item) {
+        try {
+          const { error } = await db.from("items").insert([item]);
+          if (error) throw error;
+          localStorage.setItem("wishlist", JSON.stringify(items));
+        } catch (e) {
+          console.error("Insert error:", e);
+          showToast("⚠️ Gagal menyimpan ke server");
+        }
+      }
+
+      async function saveUpdate(item) {
+        try {
+          const { error } = await db.from("items").update(item).eq("id", item.id);
+          if (error) throw error;
+          localStorage.setItem("wishlist", JSON.stringify(items));
+        } catch (e) {
+          console.error("Update error:", e);
+          showToast("⚠️ Gagal update ke server");
+        }
+      }
+
+      async function saveDelete(id) {
+        try {
+          const { error } = await db.from("items").delete().eq("id", id);
+          if (error) throw error;
+        } catch (e) {
+          console.error("Delete error:", e);
+          showToast("⚠️ Gagal hapus dari server");
+        }
+      }
+
+      function formatRp(val) {
+        const n = parseInt(String(val).replace(/\D/g, ""));
+        if (!n) return "Rp0";
+        return "Rp" + n.toLocaleString("id-ID");
+      }
+
+      function fmtDate(ts) {
+        if (!ts) return "";
+        const d = new Date(Number(ts));
+        const b = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Ags", "Sep", "Okt", "Nov", "Des"];
+        return `${d.getDate()}.${b[d.getMonth()]}.${d.getFullYear()}`;
+      }
+
+      function formatHarga(el) {
+        const raw = el.value.replace(/\D/g, "");
+        if (raw) el.value = parseInt(raw).toLocaleString("id-ID");
+      }
+
+      // ── Toast ──────────────────────────────────────────
+      function showToast(msg) {
+        const t = document.getElementById("toast");
+        t.textContent = msg;
+        t.classList.add("show");
+        setTimeout(() => t.classList.remove("show"), 2500);
+      }
+
+      // ── Custom confirm popup ───────────────────────────
+      function showConfirm({ icon = "⚠️", title = "Konfirmasi", msg = "", yesText = "Ya", yesClass = "", noText = "Batal", onYes }) {
+        const overlay = document.getElementById("confirmOverlay");
+        document.getElementById("confirmIcon").textContent = icon;
+        document.getElementById("confirmTitle").textContent = title;
+        document.getElementById("confirmMsg").textContent = msg;
+        const yesBtn = document.getElementById("confirmYes");
+        const noBtn = document.getElementById("confirmNo");
+        yesBtn.textContent = yesText;
+        noBtn.textContent = noText;
+        yesBtn.className = "confirm-yes " + (yesClass || "");
+        overlay.classList.add("open");
+
+        const cleanup = () => overlay.classList.remove("open");
+        yesBtn.onclick = () => {
+          cleanup();
+          onYes && onYes();
+        };
+        noBtn.onclick = cleanup;
+        overlay.onclick = (e) => {
+          if (e.target === overlay) cleanup();
+        };
+      }
+
+      // ── Detail Modal ───────────────────────────────────
+      function openDetail(id) {
+        const item = items.find((i) => i.id === id);
+        if (!item) return;
+
+        const imgEl = document.getElementById("detailImg");
+        imgEl.innerHTML = item.img ? `<img src="${item.img}" alt="">` : `<span>🛍️</span>`;
+
+        document.getElementById("detailName").textContent = item.name;
+        document.getElementById("detailPrice").textContent = formatRp(item.price);
+
+        const pLabel = item.priority === "tinggi" ? "🔴 Tinggi" : item.priority === "sedang" ? "🟡 Sedang" : "⚪ Rendah";
+        document.getElementById("detailPriority").textContent = pLabel;
+        document.getElementById("detailStatus").innerHTML = item.got ? '<span style="color:#ff4d8d">✓ Sudah Terbeli</span>' : '<span style="color:#6a9">○ Belum Terbeli</span>';
+
+        const noteWrap = document.getElementById("detailNoteWrap");
+        noteWrap.innerHTML = item.note ? `<div class="detail-note">📝 ${item.note}</div>` : "";
+
+        document.getElementById("detailCreated").textContent = "📅 Dibuat: " + fmtDate(item.createdAt || item.id);
+        document.getElementById("detailGotAt").textContent = item.gotAt ? "✓ Terbeli: " + fmtDate(item.gotAt) : "";
+
+        document.getElementById("detailOverlay").classList.add("open");
+      }
+
+      function closeDetail() {
+        document.getElementById("detailOverlay").classList.remove("open");
+      }
+
+      document.getElementById("detailOverlay").addEventListener("click", function (e) {
+        if (e.target === this) closeDetail();
+      });
+
+      // ── Sort ───────────────────────────────────────────
+      function setSort(s) {
+        currentSort = s;
+        document.querySelectorAll(".pill").forEach((p) => p.classList.remove("active"));
+        event.target.classList.add("active");
+        render();
+      }
+
+      function getSorted() {
+        let arr = [...items];
+        if (currentSort === "priority") {
+          arr.sort((a, b) => {
+            if (a.got !== b.got) return a.got ? 1 : -1;
+            return priorityOrder[a.priority] - priorityOrder[b.priority];
+          });
+        } else if (currentSort === "name") {
+          arr.sort((a, b) => a.name.localeCompare(b.name));
+        } else if (currentSort === "price") {
+          arr.sort((a, b) => {
+            const pa = parseInt(String(a.price).replace(/\D/g, "")) || 0;
+            const pb = parseInt(String(b.price).replace(/\D/g, "")) || 0;
+            return pb - pa;
+          });
+        } else if (currentSort === "date") {
+          arr.sort((a, b) => b.id.localeCompare(a.id));
+        } else if (currentSort === "status") {
+          arr.sort((a, b) => a.got - b.got);
+        }
+        return arr;
+      }
+
+      // ── Render ─────────────────────────────────────────
+      function render() {
+        const grid = document.getElementById("grid");
+        const sorted = getSorted();
+
+        document.getElementById("statTotal").textContent = items.length;
+        document.getElementById("statGot").textContent = items.filter((i) => i.got).length;
+        const total = items.filter((i) => !i.got).reduce((s, i) => s + (parseInt(String(i.price).replace(/\D/g, "")) || 0), 0);
+        document.getElementById("statPrice").textContent = "Rp" + total.toLocaleString("id-ID");
+
+        if (!sorted.length) {
+          grid.innerHTML = `<div class="empty"><div class="icon">🛒</div><p>Belum ada barang.<br>Tekan <b>+</b> untuk menambahkan!</p></div>`;
+          return;
+        }
+
+        grid.innerHTML = sorted
+          .map((item) => {
+            const pbadge = item.priority;
+            const pClass = `p-${pbadge}`;
+            const pLabel = pbadge === "tinggi" ? "🔴 TINGGI" : pbadge === "sedang" ? "🟡 SEDANG" : "⚪ RENDAH";
+            const imgHtml = item.img ? `<img src="${item.img}" alt="">` : `<span style="font-size:2rem">🛍️</span>`;
+
+            const gotBtn = item.got ? `<button class="btn-sm btn-ungot" data-action="ungot" data-id="${item.id}">↩ Belum</button>` : `<button class="btn-sm btn-got" data-action="got" data-id="${item.id}">✓ Get</button>`;
+
+            const escapedName = item.name.replace(/"/g, "&quot;");
+
+            return `
+    <div class="card ${item.got ? "got" : ""}" data-id="${item.id}" data-action="detail">
+      <div class="card-img">${imgHtml}</div>
+      <div class="card-body">
+        <div class="card-date-top">${fmtDate(item.createdAt || item.id)}</div>
+        <div>
+          <div class="card-name" title="${escapedName}">${item.name}</div>
+          <div class="card-price">${formatRp(item.price)}</div>
+          <div class="priority-badge ${pClass}">${pLabel}</div>
+          ${item.note ? `<div style="font-size:0.7rem;color:var(--muted);margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${item.note}</div>` : ""}
+        </div>
+        <div class="card-actions">
+          ${gotBtn}
+          <button class="btn-sm btn-edit ${item.got ? "btn-edit-locked" : ""}" ${item.got ? 'disabled title="Kembalikan barang dulu untuk mengedit"' : 'data-action="edit"'} data-id="${item.id}">✏</button>
+          <button class="btn-sm btn-del" data-action="del" data-id="${item.id}" data-name="${escapedName}">✕</button>
+        </div>
+        ${item.got && item.gotAt ? `<div class="card-date-bot">✓ ${fmtDate(item.gotAt)}</div>` : ""}
+      </div>
+    </div>`;
+          })
+          .join("");
+      }
+
+      // ── Event delegation (fixes onclick bug) ──────────
+      document.getElementById("grid").addEventListener("click", function (e) {
+        const btn = e.target.closest("[data-action]");
+        if (!btn) return;
+        const action = btn.dataset.action;
+        const id = btn.dataset.id;
+
+        if (action === "del") {
+          const name = btn.dataset.name || "barang ini";
+          showConfirm({
+            icon: "🗑️",
+            title: "Hapus Barang",
+            msg: `Hapus "${name}" dari daftar? Tindakan ini tidak bisa dibatalkan.`,
+            yesText: "Hapus",
+            yesClass: "danger",
+            onYes: async () => {
+              await saveDelete(id);
+              items = items.filter((i) => i.id !== id);
+              render();
+              showToast("🗑️ Barang dihapus");
+            },
+          });
+        }
+
+        if (action === "got") {
+          const item = items.find((i) => i.id === id);
+          showConfirm({
+            icon: "✅",
+            title: "Tandai Terbeli?",
+            msg: `"${item.name}" sudah berhasil dibeli? Barang akan ditampilkan dalam mode hitam putih.`,
+            yesText: "Ya, sudah beli!",
+            yesClass: "success",
+            onYes: async () => {
+              item.got = true;
+              item.gotAt = Date.now();
+              await saveUpdate(item);
+              render();
+              showToast("✅ Selamat! Barang berhasil dibeli");
+            },
+          });
+        }
+
+        if (action === "ungot") {
+          const item = items.find((i) => i.id === id);
+          showConfirm({
+            icon: "↩️",
+            title: "Ubah ke Belum Beli?",
+            msg: `"${item.name}" akan dikembalikan ke daftar belum terbeli.`,
+            yesText: "Ya, kembalikan",
+            onYes: async () => {
+              item.got = false;
+              item.gotAt = null;
+              await saveUpdate(item);
+              render();
+              showToast("↩️ Barang dikembalikan ke daftar");
+            },
+          });
+        }
+
+        if (action === "edit") {
+          const itemToEdit = items.find((i) => i.id === id);
+          if (itemToEdit && itemToEdit.got) return;
+          openEdit(id);
+        }
+
+        if (action === "detail") {
+          // hanya buka detail kalau klik di card langsung (bukan tombol)
+          if (e.target.closest('[data-action]:not([data-action="detail"])')) return;
+          openDetail(id);
+        }
+      });
+
+      // ── Modal ──────────────────────────────────────────
+      function openModal(id = null) {
+        editId = id;
+        currentImg = null;
+        const h2 = document.querySelector(".modal h2");
+        if (id) {
+          const item = items.find((i) => i.id === id);
+          document.getElementById("fName").value = item.name;
+          document.getElementById("fPrice").value = parseInt(String(item.price).replace(/\D/g, "")) || "";
+          if (document.getElementById("fPrice").value) document.getElementById("fPrice").value = parseInt(document.getElementById("fPrice").value).toLocaleString("id-ID");
+          document.getElementById("fPriority").value = item.priority;
+          document.getElementById("fNote").value = item.note || "";
+          h2.innerHTML = "Edit <span>Barang</span>";
+          if (item.img) {
+            currentImg = item.img;
+            document.getElementById("imgPreview").innerHTML = `<img src="${item.img}">`;
+          } else {
+            document.getElementById("imgPreview").innerHTML = `<div class="placeholder">📷<br>Klik untuk pilih foto</div>`;
+          }
+        } else {
+          document.getElementById("fName").value = "";
+          document.getElementById("fPrice").value = "";
+          document.getElementById("fPriority").value = "sedang";
+          document.getElementById("fNote").value = "";
+          document.getElementById("imgPreview").innerHTML = `<div class="placeholder">📷<br>Klik untuk pilih foto</div>`;
+          h2.innerHTML = "Tambah <span>Barang</span>";
+        }
+        document.getElementById("overlay").classList.add("open");
+      }
+
+      function openEdit(id) {
+        openModal(id);
+      }
+
+      function closeModal() {
+        document.getElementById("overlay").classList.remove("open");
+        editId = null;
+      }
+
+      function handleImg(e) {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          currentImg = ev.target.result;
+          document.getElementById("imgPreview").innerHTML = `<img src="${currentImg}">`;
+        };
+        reader.readAsDataURL(file);
+      }
+
+      function saveItem() {
+        const name = document.getElementById("fName").value.trim();
+        if (!name) {
+          showConfirm({
+            icon: "⚠️",
+            title: "Nama Kosong",
+            msg: "Nama barang tidak boleh kosong. Silakan isi terlebih dahulu.",
+            yesText: "OK",
+            noText: "",
+            onYes: () => {},
+          });
+          document.getElementById("confirmNo").style.display = "none";
+          setTimeout(() => (document.getElementById("confirmNo").style.display = ""), 100);
+          return;
+        }
+
+        const isEdit = !!editId;
+        const existingItem = isEdit ? items.find((i) => i.id === editId) : null;
+
+        const item = {
+          id: isEdit ? editId : String(Date.now()),
+          name,
+          price: document.getElementById("fPrice").value.replace(/\D/g, ""),
+          priority: document.getElementById("fPriority").value,
+          note: document.getElementById("fNote").value.trim(),
+          img: currentImg !== null ? currentImg : existingItem?.img || null,
+          got: existingItem?.got || false,
+          createdAt: isEdit ? existingItem?.createdAt || Date.now() : Date.now(),
+          gotAt: existingItem?.gotAt || null,
+        };
+
+        const doSave = async () => {
+          if (isEdit) {
+            const idx = items.findIndex((i) => i.id === item.id);
+            if (idx !== -1) items[idx] = item;
+            await saveUpdate(item);
+          } else {
+            items.push(item);
+            await saveNew(item);
+          }
+          closeModal();
+          render();
+          showToast(isEdit ? "✏️ Barang berhasil diubah" : "✨ Barang ditambahkan!");
+        };
+
+        if (isEdit) {
+          // Tutup form modal dulu, lalu tampilkan konfirmasi
+          // Simpan editId sebelum closeModal mereset ke null
+          const savedEditId = editId;
+          closeModal();
+          showConfirm({
+            icon: "✏️",
+            title: "Simpan Perubahan?",
+            msg: `Simpan perubahan untuk "${name}"?`,
+            yesText: "Simpan",
+            onYes: doSave,
+          });
+        } else {
+          doSave();
+        }
+      }
+
+      document.getElementById("overlay").addEventListener("click", function (e) {
+        if (e.target === this) closeModal();
+      });
+
+      loadFromServer();
+    </script>
+    <footer style="text-align: center; padding: 20px; font-family: &quot;Space Mono&quot;, monospace; font-size: 0.62rem; color: var(--muted); letter-spacing: 1px; opacity: 0.6">
+      © 2025 <span style="color: #ff4d8d">The Toru</span>. All rights reserved.
+    </footer>
+  </body>
+</html>
